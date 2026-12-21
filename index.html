@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<title>Burn After Reading Notes</title>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<meta name='robots' content='noindex'>
+<meta name='description' content='One-time notes that disappear after they are read. 阅后即焚留言板。'>
+<style>
+:root{--bg:#f6f5f1;--fg:#1d1d1b;--mut:#6c6b65;--card:#fff;--line:#e2e0d8;--acc:#d9541e;--accfg:#fff;--soft:#fbeee8;--warn:#9a4a0b;--warnbg:#fdf1e3;--err:#c0392b;--ok:#1f7a4d;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#eeede8;--mut:#9d9b92;--card:#212120;--line:#383733;--acc:#ff8352;--accfg:#1c1209;--soft:#33221b;--warn:#f0b070;--warnbg:#2c2418;--err:#ff7b6b;--ok:#6fd3a0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:32px}
+.brand{font-weight:700;display:flex;align-items:center;gap:8px}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:3px}
+.lang button{border:0;background:transparent;color:var(--mut);padding:5px 13px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;transition:background .15s,color .15s}
+.lang button[aria-pressed='true']{background:var(--acc);color:var(--accfg);font-weight:600}
+h1{font-size:32px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 24px;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.hint{color:var(--mut);font-size:14px;margin:10px 0 0}
+input,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 13px;width:100%}
+input{flex:1;min-width:0;width:auto}
+textarea{min-height:200px;resize:vertical;display:block}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 16px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.p{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+button.small{padding:5px 12px;font-size:14px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:18px}
+.chip{background:var(--soft);color:var(--acc);border-radius:999px;padding:4px 12px;font-weight:600;word-break:break-all}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:26px 0 8px;font-weight:700}
+.sec{margin:0 0 8px;color:var(--mut);font-size:14px}
+.msg{white-space:pre-wrap;word-break:break-word;min-height:56px}
+.msg.empty{color:var(--mut)}
+.card-top{display:flex;justify-content:flex-end;margin-bottom:8px}
+.banner{margin-top:12px;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:9px 12px;font-size:14px}
+.foot-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.count{color:var(--mut);font-size:13px}
+#status{font-size:14px;margin-top:12px;min-height:20px}
+#status.ok{color:var(--ok)}#status.err,#err{color:var(--err)}
+#err{font-size:14px;margin-top:10px;min-height:20px}
+footer{margin-top:40px;color:var(--mut);font-size:13px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class='wrap'>
+  <header>
+    <div class='brand'><span>🔥</span><span data-i='brand'></span></div>
+    <div class='lang' role='group' aria-label='Language'>
+      <button type='button' data-lang='en' aria-pressed='true'>EN</button>
+      <button type='button' data-lang='zh' aria-pressed='false'>中文</button>
+    </div>
+  </header>
+
+  <h1 data-i='title'></h1>
+
+  <section id='home' hidden>
+    <p class='sub' data-i='sub'></p>
+    <div class='card'>
+      <div class='row'>
+        <input id='name' maxlength='40' autocapitalize='off' autocomplete='off' spellcheck='false' data-ph='namePh'>
+        <button class='p' id='go' data-i='open'></button>
+      </div>
+      <p class='hint' data-i='hint'></p>
+      <div id='err' role='alert'></div>
+    </div>
+  </section>
+
+  <section id='room' hidden>
+    <div class='bar'>
+      <span class='chip'>/<span id='title'></span></span>
+      <button class='small' id='back' data-i='other'></button>
+    </div>
+
+    <h2 data-i='current'></h2>
+    <div class='card'>
+      <div class='card-top'><button class='small' id='copy' hidden></button></div>
+      <div class='msg empty' id='msg'></div>
+      <div class='banner' id='note' hidden data-i='burned'></div>
+    </div>
+
+    <h2 data-i='createH'></h2>
+    <p class='sec' data-i='createSub'></p>
+    <div class='card'>
+      <textarea id='text' maxlength='100000' data-ph='textPh'></textarea>
+      <div class='foot-row'>
+        <span class='count' id='count'></span>
+        <button class='p' id='create' data-i='create'></button>
+      </div>
+      <div id='status' role='status'></div>
+      <div class='banner' data-i='warn'></div>
+    </div>
+  </section>
+
+  <footer data-i='foot'></footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const T = {
+  en: {
+    title: 'Burn After Reading Notes', brand: 'Burn After Reading',
+    sub: 'Open a note by name. It shows once, then it’s gone.',
+    namePh: 'Pick a name, e.g. my-secret',
+    hint: 'Letters, numbers and hyphens only, up to 40 characters. Not case-sensitive.',
+    open: 'Open', other: 'Change name', current: 'Current note',
+    loading: 'Loading…', none: 'No note here, or it has already been read.',
+    burned: 'This note was deleted the moment you opened it. Refresh and it’s gone.',
+    copy: 'Copy', copied: 'Copied ✓',
+    createH: 'Leave a new note', createSub: 'Creating a note replaces any existing one under this name.',
+    textPh: 'Type your message…', create: 'Create', creating: 'Creating…',
+    created: 'Note created. The next person to open this page will see it once, then it’s gone.',
+    warn: 'After creating, don’t refresh or reopen this page on your own device, or you’ll read your own note.',
+    foot: 'No accounts. Notes are deleted as soon as they’re read. Don’t store anything highly sensitive.',
+    e_bad_name: 'Names can only use letters, numbers and hyphens (max 40).',
+    e_empty: 'Please type something first.',
+    e_too_long: 'That note is too long (max 100,000 characters).',
+    e_server_error: 'Server error. Please try again.',
+    e_x: 'Something went wrong. Please try again.'
+  },
+  zh: {
+    title: '阅后即焚留言板', brand: '阅后即焚',
+    sub: '用名字打开留言,只显示一次,读完即焚。',
+    namePh: '起个名字,例如 my-secret',
+    hint: '仅限字母、数字和连字符,最长 40 个字符,不区分大小写。',
+    open: '打开', other: '换个名字', current: '当前留言',
+    loading: '读取中…', none: '这里没有留言,或已被读取。',
+    burned: '这条留言在你打开的瞬间已被删除,刷新后将消失。',
+    copy: '复制', copied: '已复制 ✓',
+    createH: '留下新留言', createSub: '创建会覆盖此名字下已有的留言。',
+    textPh: '输入要留下的文字…', create: '创建', creating: '创建中…',
+    created: '已创建。下一个打开这个页面的人会看到它一次,看完即消失。',
+    warn: '创建后请不要在本机刷新或重新打开此页面,否则会被你自己读掉。',
+    foot: '无需注册。留言读取后立即删除。请勿存放高度敏感的内容。',
+    e_bad_name: '名字只能包含字母、数字和连字符,最长 40 个字符。',
+    e_empty: '请先输入内容。',
+    e_too_long: '内容太长(最多 10 万字)。',
+    e_server_error: '服务器出错,请重试。',
+    e_x: '出错了,请重试。'
+  }
+};
+let lang = 'en';
+try { const s = localStorage.getItem('lang'); if (s === 'en' || s === 'zh') lang = s; } catch (e) {}
+const t = k => T[lang][k];
+const errText = c => T[lang]['e_' + c] || T[lang].e_x;
+const valid = n => /^[a-z0-9-]{1,40}$/.test(n);
+
+let name = '';
+try { name = decodeURIComponent(location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase(); } catch (e) {}
+const inRoom = !!name && valid(name);
+
+let load = { k: 'loading' }, status = null, homeErr = (!inRoom && name) ? 'bad_name' : null, copied = false, creating = false;
+
+function render() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('title');
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  document.querySelectorAll('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  $('err').textContent = homeErr ? errText(homeErr) : '';
+  if (!inRoom) return;
+  const box = $('msg'), note = $('note'), copy = $('copy');
+  box.className = 'msg'; note.hidden = true; copy.hidden = true;
+  if (load.k === 'loading') { box.classList.add('empty'); box.textContent = t('loading'); }
+  else if (load.k === 'none') { box.classList.add('empty'); box.textContent = t('none'); }
+  else if (load.k === 'err') { box.classList.add('empty'); box.textContent = errText(load.code); }
+  else { box.textContent = load.text; note.hidden = false; copy.hidden = false; copy.textContent = copied ? t('copied') : t('copy'); }
+  const st = $('status');
+  st.className = '';
+  if (!status) st.textContent = '';
+  else if (status.k === 'creating') st.textContent = t('creating');
+  else if (status.k === 'created') { st.className = 'ok'; st.textContent = t('created'); }
+  else { st.className = 'err'; st.textContent = errText(status.code); }
+  $('count').textContent = $('text').value.length.toLocaleString() + ' / 100,000';
+  $('create').disabled = creating;
+}
+
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem('lang', lang); } catch (e) {}
+  render();
+}));
+
+if (!inRoom) {
+  $('home').hidden = false;
+  const go = () => {
+    const n = $('name').value.trim().toLowerCase();
+    if (!valid(n)) { homeErr = 'bad_name'; render(); return; }
+    location.href = '/' + n;
+  };
+  $('go').onclick = go;
+  $('name').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+} else {
+  $('room').hidden = false;
+  $('title').textContent = name;
+  $('back').onclick = () => { location.href = '/'; };
+  $('text').addEventListener('input', render);
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(load.text); copied = true; render(); setTimeout(() => { copied = false; render(); }, 1500); } catch (e) {}
+  };
+  const create = async () => {
+    if (creating) return;
+    const v = $('text').value;
+    if (!v.trim()) { status = { k: 'err', code: 'empty' }; render(); return; }
+    creating = true; status = { k: 'creating' }; render();
+    try {
+      const r = await fetch('/api/clip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, text: v }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'server_error');
+      $('text').value = '';
+      status = { k: 'created' };
+    } catch (e) { status = { k: 'err', code: e.message }; }
+    creating = false; render();
+  };
+  $('create').onclick = create;
+  $('text').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) create(); });
+  (async () => {
+    try {
+      const r = await fetch('/api/clip?name=' + encodeURIComponent(name), { cache: 'no-store' });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'server_error');
+      load = d.exists ? { k: 'text', text: d.text } : { k: 'none' };
+    } catch (e) { load = { k: 'err', code: e.message }; }
+    render();
+  })();
+}
+render();
+</script>
+</body>
+</html>
