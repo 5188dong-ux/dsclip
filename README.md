@@ -66,6 +66,7 @@ npx vercel dev
 ```
 index.html         前端页面（中英双语，Vercel 原版）
 help.html          使用说明页
+terms.html         免责声明页
 api/clip.js        Vercel 版接口
 vercel.json        路由与安全头
 package.json       依赖 @vercel/blob
@@ -73,6 +74,7 @@ serv00/            线上实际部署用的 PHP 版本
   index.html       页面（/<名字> 路由 + help 链接）
   .htaccess        伪静态规则（/<名字> → /?n=<名字>）
   help.html        说明页（域名示例已改）
+  terms.html       免责声明页
   api/clip.php     接口（文件存储）
 ```
 
