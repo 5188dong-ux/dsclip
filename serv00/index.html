@@ -196,7 +196,7 @@ if (!inRoom) {
   const go = () => {
     const n = $('name').value.trim().toLowerCase();
     if (!valid(n)) { homeErr = 'bad_name'; render(); return; }
-    location.href = '/?n=' + encodeURIComponent(n);
+    location.href = '/' + encodeURIComponent(n);
   };
   $('go').onclick = go;
   $('name').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });

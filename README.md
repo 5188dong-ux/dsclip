@@ -27,7 +27,7 @@
 | 前端 | `index.html` + `help.html`，原生 JS + 内联 CSS，无构建步骤 |
 | 后端 | `api/clip.php`（PHP） |
 | 存储 | `data/notes.php`，服务器上的一个 PHP 文件；直接访问只会执行、输出为空 |
-| 路由 | `/?n=<名字>`（serv00 的 nginx 不支持 .htaccess 重写） |
+| 路由 | `/<名字>`（`.htaccess` 重写到 `/?n=<名字>`，地址栏保持 /56789） |
 
 ```
 GET  /api/clip.php?name=<name>      → { exists: true, text: "..." } 或 { exists: false }
@@ -70,7 +70,8 @@ api/clip.js        Vercel 版接口
 vercel.json        路由与安全头
 package.json       依赖 @vercel/blob
 serv00/            线上实际部署用的 PHP 版本
-  index.html       页面（?n= 路由 + help 链接）
+  index.html       页面（/<名字> 路由 + help 链接）
+  .htaccess        伪静态规则（/<名字> → /?n=<名字>）
   help.html        说明页（域名示例已改）
   api/clip.php     接口（文件存储）
 ```
