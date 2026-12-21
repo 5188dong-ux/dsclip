@@ -68,6 +68,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13px;text-align:center}
         <button class='p' id='go' data-i='open'></button>
       </div>
       <p class='hint' data-i='hint'></p>
+      <p class='hint' style='color:var(--warn);font-weight:600' data-i='hintWarn'></p>
       <div id='err' role='alert'></div>
     </div>
   </section>
@@ -108,6 +109,7 @@ const T = {
     sub: 'Open a note by name. It shows once, then it’s gone.',
     namePh: 'Pick a name, e.g. my-secret',
     hint: 'Letters, numbers and hyphens only, up to 40 characters. Not case-sensitive.',
+    hintWarn: 'Please use a hard-to-guess name, so your note can’t be read by someone else.',
     open: 'Open', other: 'Change name', current: 'Current note',
     loading: 'Loading…', none: 'No note here, or it has already been read.',
     burned: 'This note was deleted the moment you opened it. Refresh and it’s gone.',
@@ -128,6 +130,7 @@ const T = {
     sub: '用名字打开留言,只显示一次,读完即焚。',
     namePh: '起个名字,例如 my-secret',
     hint: '仅限字母、数字和连字符,最长 40 个字符,不区分大小写。',
+    hintWarn: '请尽量使用复杂的留言板名字，以防留言被他人读取',
     open: '打开', other: '换个名字', current: '当前留言',
     loading: '读取中…', none: '这里没有留言,或已被读取。',
     burned: '这条留言在你打开的瞬间已被删除,刷新后将消失。',
