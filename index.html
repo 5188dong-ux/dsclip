@@ -163,6 +163,7 @@ const valid = n => /^[a-z0-9-]{1,40}$/.test(n);
 
 let name = '';
 try { name = decodeURIComponent(location.pathname.split('/').filter(Boolean)[0] || '').toLowerCase(); } catch (e) {}
+if (!name) { try { name = (new URLSearchParams(location.search).get('n') || '').toLowerCase(); } catch (e) {} }
 const inRoom = !!name && valid(name);
 
 let load = { k: 'loading' }, status = null, homeErr = (!inRoom && name) ? 'bad_name' : null, copied = false, creating = false;
@@ -202,7 +203,7 @@ if (!inRoom) {
   const go = () => {
     const n = $('name').value.trim().toLowerCase();
     if (!valid(n)) { homeErr = 'bad_name'; render(); return; }
-    location.href = '/' + n;
+    location.href = '/' + encodeURIComponent(n);
   };
   $('go').onclick = go;
   $('name').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
@@ -220,7 +221,7 @@ if (!inRoom) {
     if (!v.trim()) { status = { k: 'err', code: 'empty' }; render(); return; }
     creating = true; status = { k: 'creating' }; render();
     try {
-      const r = await fetch('/api/clip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, text: v }) });
+      const r = await fetch('/api/clip.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, text: v }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'server_error');
       $('text').value = '';
@@ -232,7 +233,7 @@ if (!inRoom) {
   $('text').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) create(); });
   (async () => {
     try {
-      const r = await fetch('/api/clip?name=' + encodeURIComponent(name), { cache: 'no-store' });
+      const r = await fetch('/api/clip.php?name=' + encodeURIComponent(name), { cache: 'no-store' });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'server_error');
       load = d.exists ? { k: 'text', text: d.text } : { k: 'none' };
